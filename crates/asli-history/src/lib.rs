@@ -900,7 +900,7 @@ mod tests {
         let reopened = Store::open(temp.path(), &SECRET, Limits::default()).expect("reopens");
         assert_eq!(reopened.get(&id).expect("gets"), png);
         assert_eq!(reopened.list()[0].kind, Kind::ImagePng);
-        assert!(reopened.list()[0].preview.is_empty());
+        assert_eq!(reopened.list()[0].preview, "");
     }
 
     #[test]

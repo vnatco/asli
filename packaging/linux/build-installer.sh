@@ -78,10 +78,13 @@ readonly BASE="asli-$VERSION-linux-$ARCH"
 distro_family() {
     local id='' like=''
     if [ -r /etc/os-release ]; then
-        # shellcheck disable=SC1091
-        id="$(. /etc/os-release; echo "${ID:-}")"
-        # shellcheck disable=SC1091
-        like="$(. /etc/os-release; echo "${ID_LIKE:-}")"
+        # Read in a fresh shell with an empty environment, not a subshell of this one. The file
+        # assigns VERSION, which is readonly here, and where that line comes before ID (Ubuntu)
+        # the failed assignment ends the file early and ID is never set.
+        # shellcheck disable=SC2016
+        id="$(env -i sh -c '. /etc/os-release; printf %s "${ID:-}"')"
+        # shellcheck disable=SC2016
+        like="$(env -i sh -c '. /etc/os-release; printf %s "${ID_LIKE:-}"')"
     fi
     case " $id $like " in
         *" arch "*) echo arch ;;

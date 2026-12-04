@@ -205,7 +205,10 @@ impl DevicesHandle {
                 }
             }
         }
-        registry.stored.live = Some(Live { at_ms: now_ms, online });
+        registry.stored.live = Some(Live {
+            at_ms: now_ms,
+            online,
+        });
         registry.save();
     }
 
@@ -856,8 +859,8 @@ mod tests {
         terminal.load_saved(&paths, "room", true, 70_000);
         assert_eq!(terminal.list(&this())[1].last_seen_ms, Some(60_000));
         // Asli stopped, or stopped writing: nobody is claimed to be online.
-        assert!(online(false, 70_000).is_empty());
-        assert!(online(true, 60_000 + LIVE_FOR_MS + 1).is_empty());
+        assert_eq!(online(false, 70_000), Vec::<String>::new());
+        assert_eq!(online(true, 60_000 + LIVE_FOR_MS + 1), Vec::<String>::new());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -891,7 +894,7 @@ mod tests {
     #[test]
     fn a_blank_name_falls_back_to_the_computer_name() {
         assert_eq!(display_name("  Work laptop "), "Work laptop");
-        assert!(!display_name("   ").is_empty());
+        assert_ne!(display_name("   "), "");
     }
 
     #[test]

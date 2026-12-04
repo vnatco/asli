@@ -1832,7 +1832,7 @@ mod tests {
             2_000,
         );
         assert!(!handled);
-        assert!(stub.writes().is_empty());
+        assert_eq!(stub.writes(), Vec::<String>::new());
     }
 
     #[test]

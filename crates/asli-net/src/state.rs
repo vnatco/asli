@@ -344,6 +344,6 @@ mod tests {
         ] {
             assert!(!s.label().is_empty(), "{s:?}");
         }
-        assert!(!Fatal::BadSignature.user_message().is_empty());
+        assert_ne!(Fatal::BadSignature.user_message(), "");
     }
 }

@@ -95,7 +95,7 @@ fn a_local_copy_leaves_as_ciphertext() {
             assert_eq!(clip.v, 1);
             assert_eq!(clip.msg_id.len(), 16);
             assert_eq!(clip.n.len(), 24);
-            assert!(!clip.ct.is_empty());
+            assert_ne!(clip.ct, Vec::<u8>::new());
         }
         other => panic!("expected a clip, got {other:?}"),
     }

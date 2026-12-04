@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] - 2026-12-04
+
+### Fixed
+
+- The Linux installer build recognises Ubuntu again, so when a tool is missing it prints the
+  exact `apt-get` command instead of a general hint. It read the distribution's name in a way
+  that stopped early on Ubuntu, whose release file sets a name the script also uses.
+- Building no longer warns that the window markup crate skips the workspace lints. It skips them
+  on purpose, since nearly all of its code is generated, and now says so explicitly.
+
 ## [1.0.4] - 2026-11-07
 
 ### Fixed

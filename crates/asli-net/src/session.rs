@@ -1606,7 +1606,10 @@ mod tests {
             got.as_slice(),
             [Action::Message { kind: Kind::JoinRequest, body }] if body.as_slice() == b"body"
         ));
-        assert!(b.handle_frame(&frame, NOW).expect("again").is_empty());
+        assert_eq!(
+            b.handle_frame(&frame, NOW).expect("again"),
+            Vec::<Action>::new()
+        );
     }
 
     #[test]
@@ -1628,7 +1631,10 @@ mod tests {
     fn a_relay_that_does_not_know_msg_is_remembered_and_absorbed() {
         let (mut a, _) = keyed_session(DEVICE_A, 1);
         let err = r#"{"v":1,"type":"error","code":"UNKNOWN_TYPE"}"#;
-        assert!(a.handle_frame(err, NOW).expect("absorbed").is_empty());
+        assert_eq!(
+            a.handle_frame(err, NOW).expect("absorbed"),
+            Vec::<Action>::new()
+        );
         assert!(!a.relay_forwards_messages());
         assert!(a.card_frame(NOW).expect("no error").is_none());
         assert!(matches!(
@@ -2123,7 +2129,10 @@ mod tests {
         let (mut a, _) = ready_session(DEVICE_A);
         // Everything except the final chunk. The image must never appear.
         for frame in &frames[..frames.len() - 1] {
-            assert!(a.handle_frame(frame, NOW).expect("handled").is_empty());
+            assert_eq!(
+                a.handle_frame(frame, NOW).expect("handled"),
+                Vec::<Action>::new()
+            );
         }
     }
 
@@ -2177,13 +2186,19 @@ mod tests {
         let (second, _) = image_frames(2, &big_png());
         let (mut a, _) = ready_session(DEVICE_A);
 
-        assert!(a.handle_frame(&first[0], NOW).expect("handled").is_empty());
+        assert_eq!(
+            a.handle_frame(&first[0], NOW).expect("handled"),
+            Vec::<Action>::new()
+        );
 
         // An interior chunk of an unrelated message. It cannot start an assembly and must not be
         // folded into this one, so it is ignored outright. Letting it abort the transfer in
         // progress would hand any peer a cheap way to break another peer's image transfer by
         // emitting a single stray frame.
-        assert!(a.handle_frame(&second[1], NOW).expect("handled").is_empty());
+        assert_eq!(
+            a.handle_frame(&second[1], NOW).expect("handled"),
+            Vec::<Action>::new()
+        );
 
         let mut actions = Vec::new();
         for frame in &first[1..] {
@@ -2204,8 +2219,14 @@ mod tests {
         let (mut a, _) = ready_session(DEVICE_A);
 
         // Abandon the first message part way through.
-        assert!(a.handle_frame(&first[0], NOW).expect("handled").is_empty());
-        assert!(a.handle_frame(&first[1], NOW).expect("handled").is_empty());
+        assert_eq!(
+            a.handle_frame(&first[0], NOW).expect("handled"),
+            Vec::<Action>::new()
+        );
+        assert_eq!(
+            a.handle_frame(&first[1], NOW).expect("handled"),
+            Vec::<Action>::new()
+        );
 
         // A fresh begin supersedes it. Holding the abandoned one forever is how a leak starts.
         let mut actions = Vec::new();
@@ -2224,7 +2245,10 @@ mod tests {
         let (frames, _) = image_frames(1, &big_png());
         let (mut a, _) = ready_session(DEVICE_A);
         // Starting at an interior chunk can never complete, so it is dropped rather than tracked.
-        assert!(a.handle_frame(&frames[1], NOW).expect("handled").is_empty());
+        assert_eq!(
+            a.handle_frame(&frames[1], NOW).expect("handled"),
+            Vec::<Action>::new()
+        );
     }
 
     #[test]
@@ -2273,7 +2297,10 @@ mod tests {
     #[test]
     fn an_empty_image_produces_no_frames() {
         let (mut a, _) = ready_session(DEVICE_A);
-        assert!(a.observe_local_image(&[], NOW).expect("ok").is_empty());
+        assert_eq!(
+            a.observe_local_image(&[], NOW).expect("ok"),
+            Vec::<String>::new()
+        );
     }
 
     #[test]
@@ -2361,7 +2388,7 @@ mod tests {
         let actions = session
             .handle_frame(&presence_frame(3), NOW)
             .expect("presence");
-        assert!(sends(&actions).is_empty());
+        assert_eq!(sends(&actions), Vec::<Message>::new());
     }
 
     #[test]
@@ -2391,7 +2418,10 @@ mod tests {
         let Some(Action::Send(frame)) = actions.get(1) else {
             panic!("expected an announcement")
         };
-        assert!(a.handle_frame(frame, NOW).expect("handled").is_empty());
+        assert_eq!(
+            a.handle_frame(frame, NOW).expect("handled"),
+            Vec::<Action>::new()
+        );
     }
 
     #[test]
@@ -2427,7 +2457,10 @@ mod tests {
         message.ct[0] ^= 1;
         let tampered = Message::Announce(message).to_frame().expect("serializes");
         let (mut b, _) = ready_session(DEVICE_B);
-        assert!(b.handle_frame(&tampered, NOW).expect("handled").is_empty());
+        assert_eq!(
+            b.handle_frame(&tampered, NOW).expect("handled"),
+            Vec::<Action>::new()
+        );
     }
 
     #[test]

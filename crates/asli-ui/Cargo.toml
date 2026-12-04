@@ -11,7 +11,9 @@ rust-version.workspace = true
 
 # Deliberately not `[lints] workspace = true`. This crate is one line of hand written code and
 # several thousand generated ones, and the workspace lint table would judge the generated ones.
-# Everything written by a person lives in the other crates, where those lints do apply.
+# Everything written by a person lives in the other crates, where those lints do apply. The empty
+# table says so to cargo, which otherwise warns that the workspace lints are not inherited.
+[lints]
 
 [dependencies]
 # Default features would pull Qt; it stays off. What is left is winit for the platform window, the
