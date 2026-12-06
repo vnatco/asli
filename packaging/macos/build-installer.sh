@@ -155,7 +155,8 @@ check_prerequisites() {
     [ -x /usr/libexec/PlistBuddy ] || need "PlistBuddy" "it ships with macOS; /usr/libexec/PlistBuddy is missing"
 
     if [ "$SIGN" -eq 1 ]; then
-        if security find-identity -v -p codesigning | grep -qF "\"$ASLI_SIGN_IDENTITY\""; then
+        # Captured before grep, never piped: see the hardened runtime check in verify().
+        if grep -qF "\"$ASLI_SIGN_IDENTITY\"" <<< "$(security find-identity -v -p codesigning)"; then
             ok "signing identity found: $ASLI_SIGN_IDENTITY"
         else
             need "the signing identity \"$ASLI_SIGN_IDENTITY\" in the keychain" \
@@ -330,7 +331,10 @@ verify() {
     if [ "$SIGN" -eq 1 ]; then
         spctl --assess --type execute --verbose=2 "$app" || failed=1
         xcrun stapler validate "$app" || failed=1
-        codesign --display --verbose=2 "$app" 2>&1 | grep -q 'flags=.*runtime' || {
+        # Captured before grep, never piped. Under pipefail, grep -q stops reading at the first
+        # match, codesign dies writing the rest into the closed pipe, and the pipeline fails
+        # though the flag is there: 47 runs in 50 on macOS 27.
+        grep -q 'flags=.*runtime' <<< "$(codesign --display --verbose=2 "$app" 2>&1)" || {
             warn "the hardened runtime flag is missing"
             failed=1
         }
