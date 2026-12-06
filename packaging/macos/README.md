@@ -156,10 +156,14 @@ Security**, **Paste from Other Apps**, where setting it to Allow is permanent. W
 clipboard is never gated, so a Mac that is denied read access still receives clips from other
 machines.
 
-## Untested
+## What has run
 
-The Mac was not reachable when this script was written, so **none of it has run**. It is linted with
-shellcheck and built from what `setup.sh --install` already does on the owner's Mac, but the
-universal build, the bundle, signing, both notarizations, stapling, the image, its volume icon and
-every verification step are unproven until the first run. So is `asli.icns`, which was assembled
-without Apple's `iconutil`, and whether Gatekeeper accepts the result on a second Mac.
+On 2026-12-06 the script ran from start to finish on the owner's Mac (Apple silicon, macOS 27),
+signing with the Developer ID and notarizing with an Apple ID and app specific password: the
+universal build, the bundle, signing, both notarizations, stapling, the image and every check in
+step 6 passed. That run made the 1.0.6 image published on GitHub. Checked again afterwards from the
+finished image: Gatekeeper accepts it with `source=Notarized Developer ID`, the ticket is stapled,
+and the app inside has the hardened runtime flag and both architectures.
+
+Still unproven: whether Gatekeeper accepts a downloaded copy on a second Mac, and how the volume
+icon and `asli.icns`, which was assembled without Apple's `iconutil`, look in Finder.

@@ -23,22 +23,45 @@ started, so nothing in `dist/` looks finished when it is not.
 The version comes from `version` in the workspace `Cargo.toml`, the one place it is written. Bump it
 there, commit, and pull on all three machines before building.
 
-Then copy the files from the Windows and macOS machines into `dist/` on the Linux machine and run:
+Then copy the files from the Windows and macOS machines into `dist/` on the Linux machine.
+
+The release notes are written by hand, before the script runs, into `dist/notes-<version>.md`,
+modeled on the previous release (`gh release view v<previous version>`). They have these sections,
+in this order:
+
+- What Asli is, in a sentence or two.
+- What this release is about, and whether to upgrade.
+- What's Fixed and What's New, whichever apply.
+- Install, for Windows, macOS and Linux.
+- Known Issues.
+- Verifying Your Download, with the checksum of every file, as in `SHA256SUMS`.
+- Reporting Problems.
+
+Then run:
 
 ```sh
-packaging/release.sh --dry-run    # checks the set is complete, prints the gh command
-packaging/release.sh              # creates a DRAFT release v<version> with everything attached
+packaging/release.sh --dry-run    # checks the files and the notes, prints the gh command
+packaging/release.sh              # creates a DRAFT release v<version> with the notes and everything attached
 ```
 
-It refuses to run while any of the six artifacts is missing, or while an unsigned Mac image is in
-`dist/`. It rewrites `SHA256SUMS` over the combined set, and creates the release as a draft with a
-table of which file is for whom, so there is a last look on GitHub before pressing Publish. It needs
-the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`. Without the script, the
-same thing by hand:
+`--notes FILE` takes the notes from another file. The script refuses to run, and says why, when:
+
+- The notes are missing or empty. It says where they go and which release to model them on, and
+  stops before any other work.
+- Any of the six artifacts is missing, or an unsigned Mac image is in `dist/`.
+- The notes never mention the version, name a file of another version (`asli-X.Y.Z-`), still hold
+  `<version>` or `TODO`, or contain an en or em dash.
+- A checksum line in the notes is not exactly as in `SHA256SUMS`, which the script rewrites over
+  the combined set before checking. The `*` of binary mode (`hash *name`, as sha256sum in Git Bash
+  on Windows writes it) counts as the two spaces of `hash  name`.
+
+It lists every problem in the notes at once, by line. The release is created as a draft, so there
+is a last look on GitHub before pressing Publish. It needs the [GitHub CLI](https://cli.github.com),
+logged in with `gh auth login`. Without the script, the same thing by hand:
 
 ```sh
 cd dist && sha256sum asli-<version>-* > SHA256SUMS
-gh release create v<version> --draft --title "Asli <version>" --notes "..." asli-<version>-* SHA256SUMS
+gh release create v<version> --draft --title "Asli <version>" --notes-file notes-<version>.md asli-<version>-* SHA256SUMS
 ```
 
 ## What each installer does
@@ -81,7 +104,7 @@ otherwise brings the running window forward. Opened by double click, its output 
 **Built against glibc 2.28**, with [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild)
 and zig, so it runs on Debian 10, Ubuntu 18.10, RHEL 8, Fedora 29 and everything newer. Built the
 ordinary way on a current distribution, the binary would ask for that distribution's own glibc
-(2.43 on the Arch machine the release is built on) and would refuse to start on Ubuntu or Debian.
+(2.43 on the Ubuntu 26.04 machine the release is built on) and would refuse to start on Ubuntu or Debian.
 The script checks the result: it fails if the binary asks for a newer glibc than 2.28, or links
 any library beyond glibc and fontconfig. `ASLI_GLIBC` picks another floor.
 
@@ -130,7 +153,12 @@ What has been run, and where:
   opened without a terminal in an isolated session (it installed, started, drew the first run
   window with its text, and wrote the login and menu entries), opened a second time (nothing
   reinstalled, the running copy kept), and `--uninstall` (everything removed, settings kept). The
-  `asli-bin` PKGBUILD was built with `makepkg` from the produced tarball.
+  `asli-bin` PKGBUILD was built with `makepkg` from the produced tarball. Since 1.0.5 the release
+  is built on Ubuntu 26.04, where the binary in each artifact was checked for its version and its
+  glibc floor; the AppImage is not recorded as opened there.
+- **macOS, on the owner's Mac** (Apple silicon, macOS 27): `macos/build-installer.sh` from start to
+  finish, signed with the Developer ID and notarized, which made the 1.0.6 image. See
+  `macos/README.md` for what that proved.
 - **Windows, under Wine**: the installer compiled with NSIS 3.11 under Wine, from binaries cross
   built with llvm-mingw rather than MSVC, and run there silently. See `windows/README.md` for what
   that proved, and for what the owner's Windows 11 PC has shown.
@@ -140,9 +168,8 @@ Not recorded here as run:
 - `windows/build-installer.ps1` from start to finish, the MSVC build with the static C runtime, and
   its `dumpbin` check, and a full pass through the current installer on real Windows. The list is
   in `windows/README.md`.
-- `macos/build-installer.sh` at all: the universal build, signing, notarization, stapling, the disk
-  image and its volume icon, and Gatekeeper on a second Mac. The Mac was not reachable when this
-  was written.
+- The Mac image downloaded onto a second Mac, where Gatekeeper judges it as it would a stranger's
+  download, and its volume icon as Finder shows it.
 - The `.deb` and `.rpm` installed on Debian, Ubuntu or Fedora. Their contents and control data
   were inspected, not installed.
 - The AppImage on a distribution other than Arch, and on an old one in particular. glibc 2.28 is

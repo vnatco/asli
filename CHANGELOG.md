@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.7] - 2026-12-06
+
+### Changed
+
+- `packaging/release.sh` publishes release notes written by hand, from `dist/notes-<version>.md`
+  or the file named with `--notes`, in place of the short table it used to generate. It refuses
+  notes that are missing or empty, never mention the version, name a file of another version,
+  still hold `<version>` or `TODO`, contain an en or em dash, or carry a checksum line that is not
+  exactly as in `SHA256SUMS`, and lists every problem at once.
+
 ## [1.0.6] - 2026-12-06
 
 ### Fixed
